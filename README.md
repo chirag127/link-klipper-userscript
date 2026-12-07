@@ -26,11 +26,11 @@ Open the Tampermonkey/Violentmonkey/ScriptCat puzzle-piece icon → this script'
 
 | Command | What it does |
 |---|---|
-| **Link Klipper: extract all → download CSV** | Every link on the page → CSV file, columns: `url, text, title, type, hostname`. UTF-8 BOM included so Excel opens cleanly. |
+| **Link Klipper: extract all → download CSV** | Every link on the page → CSV file, columns: `url, text, title, type, hostname`. A UTF-8 BOM is added only on the Blob fallback path (not when `GM_download` is used). |
 | **Link Klipper: extract all → copy URLs to clipboard** | Same set of links, but just the URLs (one per line) on the clipboard. |
 | **Link Klipper: extract from selection → copy URLs** | Restricts collection to the current text-selection's subtree. Useful for "I just want links from this article block". |
-| **Capture images: ON/OFF** | Toggle whether `<img src>` URLs are collected. Default ON. |
-| **Filter mailto/tel/js: ON/OFF** | Default OFF (matches upstream). ON to drop `javascript:` / `mailto:` / `tel:` / `#hash` URLs from the export. |
+| **Link Klipper: capture images: ON/OFF — click to toggle** | Toggle whether `<img src>` URLs are collected. Default ON. In-memory only; resets on reload, and the label does not refresh. |
+| **Link Klipper: filter mailto/tel/js: ON/OFF — click to toggle** | Default OFF (matches upstream). In-memory only. ON to drop `javascript:` / `mailto:` / `tel:` / `#hash` URLs from the export. |
 
 ## CSV format
 
@@ -48,7 +48,7 @@ Columns:
 - **type** — `link` | `image-link` (anchor wrapping an `<img>`) | `image` (standalone `<img>`) | `mailto` | `tel` | `javascript` | `anchor` (hash-only)
 - **hostname** — parsed from the URL; useful for `GROUP BY hostname` in spreadsheets
 
-Excel quirk: opens the CSV correctly thanks to the `﻿` UTF-8 BOM. Google Sheets via `File → Import` works the same way.
+Excel quirk: the Blob fallback prepends a UTF-8 BOM so Excel opens it correctly. The `GM_download` path (Tampermonkey) sends a data URL without a BOM [LIKELY: Excel may mis-detect non-ASCII text there]. Google Sheets via `File → Import` works the same way.
 
 ## Honest differences from upstream
 
@@ -76,10 +76,23 @@ If you want the hover-picker, file an issue and I'll add it as v0.2.
 | ScriptCat (Chrome/Edge) | ✅ |
 | Greasemonkey 4+ (Firefox legacy) | ⚠️ — uses `GM_*` not `GM.*`. Replace `GM_setClipboard` / `GM_download` with `GM.setClipboard` / `GM.download` if needed. |
 
+## Run, test, configuration
+
+- Run: install in a userscript manager, open any page, press the hotkey or use the menu.
+- Devtools: `window.__linkKlipper` exposes `csv()`, `copy()`, `copyFromSelection()`, `collect(root)` and `settings`.
+- Test: there is no test suite. A syntax check: `node --check link-klipper.user.js`.
+- Configuration: edit the `SETTINGS` object at the top of the script (`captureImages`, `captureBgImages`, `filterSpecial`, `dedupe`). `captureBgImages` is off and has no menu toggle.
+
+## Project layout
+
+- `link-klipper.user.js` - the whole userscript.
+- `okf/` - knowledge bundle (architecture, commands, decisions).
+- `LICENSE` - MIT.
+
 ## Privacy
 
 The script reads the current page's DOM (anchors + images) and writes the result to your clipboard or downloads a file. Nothing leaves your machine. No network requests, no telemetry, no analytics. The upstream Link Klipper says the same thing in its store listing; this userscript is the same model — minus the closed-source binary.
 
 ## License
 
-MIT. See [LICENSE](../../LICENSE).
+MIT. See [LICENSE](LICENSE).
