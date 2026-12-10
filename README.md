@@ -2,7 +2,7 @@
 
 # link-klipper
 
-[⭐ Star this Repo ⭐](https://github.com/chirag127/userscripts)
+[⭐ Star this Repo ⭐](https://github.com/chirag127/link-klipper-userscript)
 
 Extract every link on the current page → download as CSV or copy URLs to clipboard. Captures both `<a href>` anchors and `<img src>` images.
 
